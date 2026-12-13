@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ASCII"?>
+<sdkproject:SdkProject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sdkproject="http://www.xilinx.com/sdkproject" name="spi_app_rc" location="C:/SOC_Class/spi_Vitis/spi_app_rc" platform="C:/SOC_Class/spi_Vitis/spi_platform_rc/export/spi_platform_rc/spi_platform_rc.xpfm" platformUID="xilinx:zybo-z7-10::0.0(custom)" systemProject="spi_app_rc_system" sysConfig="spi_platform_rc" runtime="C/C++" cpu="standalone_domain" cpuInstance="ps7_cortexa9_0" os="standalone" mssSignature="ab5224fa2fcffbc62055c9ad23d80a67">
+  <configuration name="Debug" id="xilinx.gnu.armv7.exe.debug.1575749186">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+    <lastBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <configuration name="Release" id="xilinx.gnu.armv7.exe.release.1985614851" dirty="true">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <template appTemplateName="hello_world"/>
+</sdkproject:SdkProject>
