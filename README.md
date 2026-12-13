@@ -25,5 +25,5 @@ First, we created the SPI Master design with five modules:
 Below are the simulations performed by the corresponding testbench modules:  
 
 `tb_spi_clk_div.sv`  
-(spi_master_rc/images/SPI_Clock_Divider_Waveform.png)  
+[Clock Divider](spi_master_rc/images/SPI_Clock_Divider_Waveform.png)  
 
