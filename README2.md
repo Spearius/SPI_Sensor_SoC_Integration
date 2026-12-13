@@ -20,7 +20,7 @@ Using the design from Part One, we packaged it as an Intellectual Property (IP) 
 ![System Block Diagram](spi_sensor_soc_integration_rc/Images/System_Block_Diagram.png)  
 
 The AXI-Lite peripheral uses a 50 MHz system clock and a base address of `0x43C00000`:  
-![Address Editor](spi_sensor_soc_integration_rc/images/Address_Editor.png)  
+![Address Editor](spi_sensor_soc_integration_rc/Images/Address_Editor.png)  
 
 ## Register Mapping
 
