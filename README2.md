@@ -17,35 +17,130 @@ Part 2:** Package the SPI Master as an AXI-Lite Intellectual Property (IP) and i
 Using the design from Part One, we packaged it as an Intellectual Property (IP) block and connected it to the Zynq Processing System IP. That way, the ARM processor can configure the SPI registers, start transfers, and read data from the ambient light sensor. Below is the block diagram.  
 
 ## System Architecture/ Block Diagram  
+![System Block Diagram](spi_sensor_soc_integration_rc/images/System_Block_Diagram.png)  
 
-1.) `spi_clk_div.sv` Clock divider to assist with generating the SPI clock timing.  
-2.) `spi_cs_ctrl.sv` Controls the active-low chip select signal.  
-3.) `spi_shift_reg.sv` Shifts the transmitted and received serial data.  
-4.) `spi_fsm.sv` Controls the operation order during the SPI transfer process.  
-5.) `spi_master.sv` Integrates the modules together to perform the complete SPI transfer.  
+The AXI-Lite peripheral uses a 50 MHz system clock and a base address of `0x43C00000`:  
+![Address Editor](spi_sensor_soc_integration_rc/images/Address_Editor.png)  
 
-## Behavioral Simulations
-Below are the simulations performed by the corresponding testbench modules on each source design module above:  
+## Register Mapping
 
-### Testbench `tb_spi_clk_div.sv` Module  
-![SPI Clock_Divider Waveform](spi_master_rc/images/SPI_Clock_Divider_Waveform.png)  
-The `clk_div` value determines how often the `fall_en` and `rise_en` signals are generated. We can see that the clock divider is set to begin at `2` which causes the counter to begin counting from `0` to `2` repeatedly. Then, the `fall_en` and `rise_en` signals alternate every `60ns`. When the module is disabled, the counter stops and resets to zero. Once the clock divider is changed to zero and the module is again enabled, the timing signals generate more often. This confirms the frequency of the SPI communication becomes adjusted and it generates timing signals that determine the speed of SPI communication.  
+1.)  FPGA_REV - `0x00` FPGA design revision (`0x52000006`)  
+2.)  SW_RST - `0x04` Software reset  
+3.)  SPI_CTRL - `0x08` SPI enable and start control  
+4.)  SPI_STATUS - `0x0C` Busy and transfer completion status  
+5.)  SPI_TX - `0x10` 16-bit transmit data  
+6.)  SPI_RX - `0x14` 16-bit received data  
+7.)  SPI_CLK_DIV - `0x18` SPI clock divider configuration  
 
-### Testbench `tb_spi_cs_ctrl.sv` Module  
-![SPI Chip Select Waveform](spi_master_rc/images/SPI_Chip_Select_Waveform.png)  
-Signal `cs_n` is an active low signal. When `assert_cs` is asserted, `cs_n` returns high. Both control signals are asserted at the same time near the `300ns` time frame to verify that de-assertion takes priority. This confirms how the module correctly selects and deselects.  
+### AXI-Lite Behavioral Simulation
 
-### Testbench `tb_spi_shift_reg.sv` Module  
-![SPI Shift Register Waveform](spi_master_rc/images/SPI_Shift_Register_Waveform.png)  
-The hexadecimal value `0XA5C3` gets loaded into the transmit shift register. The data is transmitted one bit at a time through the `mosi` signal using the `fall_en` signal. Then, at the same time, incoming data is received through the `miso` signal using the `rise_en` signal. Once all 16 bits have been received, the `latch_rx` signal is asserted and `rx_data` updates to `0xFF00`. This confirms that the shift register correctly handles serial data transmission and reception.  
+A SystemVerilog testbench was used to simulate AXI-Lite register transactions and verify SPI Controller operation before testing the physical hardware. All nine test cases passed.
 
-### Testbench `tb_spi_fsm.sv` Module  
-![SPI Finite_State_Machine Waveform](spi_master_rc/images/SPI_Finite_State_Machine_Waveform.png)  
-When `spi_en` and `start` are asserted, the Finite State Machine (FSM) begins to transfer and asserts the `busy` signal. The `bit_count` then increases as bits are transferred. Then, a second `START` request is applied during the active transfer, but it doesn't interrupt the current operation. Once all 16 bits are transferred, the `latch_rx`, `deassert_cs`, and `done` signals are then asserted. The `busy` signal is then deasserted. This confirms how the FSM controls the sequence of SPI transfers.  
+![Complete AXI-Lite testbench waveform](spi_sensor_soc_integration_rc/Images/Full_Complete_Testbench_Waveform.png)
 
-### Testbench `tb_spi_master.sv` Module  
-![SPI Master Waveform](spi_master_rc/images/SPI_Master_Waveform.png)  
-Two SPI transfers are processed. The first one transmits `0XA5C3` and receives `0X1940` while the second does the same with `0X3C96` and `0X8001`. The `busy` signal stays high during each transfer, the `cs_n` signal remains low, and the SPI clock is generated. Once the transfer is completed, the `done` signal is asserted and the data received gets updated. A `START` request is applied while the SPI Master is disabled, and no new transfer begins. This confirms that all four supporting modules work together to successfully transmit and receive 16-bit data.  
+Individual simulation waveforms: [Tests 1–3](spi_sensor_soc_integration_rc/Images/Tests1to3_Waveform.png) | [Tests 3–4](spi_sensor_soc_integration_rc/Images/Tests3to4_Waveform.png) | [Tests 4–6](spi_sensor_soc_integration_rc/Images/Tests4to6_Waveform.png) | [Test 7](spi_sensor_soc_integration_rc/Images/Test7_Waveform.png) | [Test 8](spi_sensor_soc_integration_rc/Images/Test8_Waveform.png) | [Test 9](spi_sensor_soc_integration_rc/Images/Test9_Waveform.png)
 
-## Summary  
-After running the simulations, it is confirmed that the individual modules function as intended and work together within the SPI Master. The design generates adjustable SPI clock timing, controls the chip select signal, and transmits and receives the 16-bit serial data. This design will be used in Part Two to communicate with the external ambient light sensor through a custom AXI-Lite interface.  
+[Testbench source code](testbench/tb_spi_controller_v1_0.sv)
+
+### SPI Clock and Sensor Data
+
+The SPI clock frequency is configured using the clock divider register:
+
+`SCLK = 50,000,000 / (2 × (CLK_DIV + 1))`
+
+| Divider (hex) | Calculated SPI frequency |
+| --- | ---: |
+| `0x18` | 1 MHz |
+| `0x06` | Approximately 3.571 MHz |
+
+The PMOD ALS returns a 16-bit SPI word containing an 8-bit light intensity value. The C application extracts the light level using:
+
+```c
+light = (rx_data >> 5) & 0xFF;
+```
+
+The resulting light intensity ranges from 0 to 255.
+
+### Vitis C Application
+
+The application uses a UART terminal at 115200 baud to control the SPI Controller and display sensor readings.
+
+| Command | Function |
+| --- | --- |
+| `1` | Perform a single sensor reading |
+| `2` | Enable the SPI Controller |
+| `3` | Disable the SPI Controller |
+| `4` | Read all SPI registers |
+| `5` | Change the SPI clock divider |
+| `6` | Perform 16 readings and calculate the minimum, average, and maximum |
+| `r` | Perform a software reset |
+| `h` | Display the help menu |
+
+[C application source code](spi_vitis_rc/spi_app_rc/src/helloworld.c)
+
+### Physical Hardware Testing
+
+All eleven planned hardware verification tests passed. Testing demonstrated communication between the ARM processor, the custom SPI Controller, and the PMOD ALS sensor.
+
+**Output 1: Application initialization, help menu, and initial register values**
+
+![Terminal output 1](spi_vitis_rc/Images/Output1.png)
+
+**Output 2: Disabled transfer timeout, SPI enable, sensor readings, and valid clock divider**
+
+![Terminal output 2](spi_vitis_rc/Images/Output2.png)
+
+**Output 3: Invalid clock divider, multiple sensor readings, SPI disable, and register values**
+
+![Terminal output 3](spi_vitis_rc/Images/Output3.png)
+
+**Output 4: Software reset and register verification**
+
+![Terminal output 4](spi_vitis_rc/Images/Output4.png)
+
+Testing also confirmed that a disabled SPI Controller causes a transfer timeout, invalid clock dividers are rejected, and a software reset clears the received data while retaining the configured clock divider. SPI clock frequencies were calculated from the divider, not measured with an oscilloscope.
+
+## Resource Utilization and Timing
+
+The implemented Part 2 design used the following FPGA resources:
+
+| Resource | Used |
+| --- | ---: |
+| Slice LUTs | 426 |
+| Slice Registers | 578 |
+| Slices | 185 |
+| Block RAM | 0 |
+| DSP | 0 |
+
+The 50 MHz system clock has a period of 20 ns. The routed design met the specified timing constraints.
+
+| Timing parameter | Result |
+| --- | ---: |
+| Worst Negative Slack (WNS) | +13.068 ns |
+| Total Negative Slack (TNS) | 0 ns |
+| Worst Hold Slack (WHS) | +0.035 ns |
+| Total Hold Slack (THS) | 0 ns |
+
+- [Resource Utilization Report](reports/Utilization_Report.rpt)
+- [Timing Summary Report](reports/Timing_Summary.rpt)
+- [Clock Utilization Report](reports/Clock_Utilization.rpt)
+
+## Repository Structure
+
+```text
+SPI_Sensor_SoC_Integration/
+├── spi_master_rc/                     # Part 1 Vivado project
+├── spi_sensor_soc_integration_rc/      # Part 2 Vivado project
+├── spi_vitis_rc/                       # Part 2 Vitis workspace
+├── ip_repo/                            # Packaged custom SPI IP
+├── testbench/                          # AXI-Lite testbench
+├── reports/                            # Implementation reports
+├── .gitignore
+└── README.md
+```
+
+The project was developed and tested using Vivado and Vitis 2023.1. When opening a copied workspace on another computer, the IP repository and platform paths may need to be updated. A rebuild from a fresh clone has not been verified.
+
+## Conclusion
+
+In Part 1, a standalone SPI Master was designed and verified through behavioral simulation. In Part 2, the SPI Master was integrated into a Zynq SoC as a custom AXI-Lite peripheral. A C application was developed to control the SPI Controller, read ambient light intensity, and display the results through a serial terminal. The simulation and physical hardware tests demonstrated successful communication with the sensor and verified the main functions of the complete system.
