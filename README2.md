@@ -34,7 +34,7 @@ The AXI-Lite peripheral uses a 50 MHz system clock and a base address of `0x43C0
 
 ## Behavioral Simulations  
 
-Behavioral simulations were ran to verify SPI Controller operation before testing the physical hardware. Below is the full waveform as well as the nine test cases that passed:  
+Behavioral simulation `tb_spi_controller_v1_0.sv` was ran to verify SPI Controller operation before testing the physical hardware. Below is the full waveform as well as the nine test cases that passed:  
 
 ### Full Waveform  
 ![Complete AXI-Lite testbench waveform](spi_sensor_soc_integration_rc/Images/Full_Complete_Testbench_Waveform.png)  
@@ -50,107 +50,31 @@ Behavioral simulations were ran to verify SPI Controller operation before testin
 | **Test 8** | **Test 9** |
 | ![Test 8](spi_sensor_soc_integration_rc/Images/Test8_Waveform.png) | ![Test 9](spi_sensor_soc_integration_rc/Images/Test9_Waveform.png) |
 | A software reset is performed after completing an SPI transfer. The status and receive registers are cleared while the clock divider, SPI enable bit, and transmit data remain unchanged. The software reset bit also automatically clears. This confirms that the reset operates without affecting the existing configuration. | Data is written to reserved and read-only register bits. The read-only register values remain unchanged, while only the valid writable bits are updated. This confirms that reserved and read-only bits are properly protected. |  
-[Testbench source code](testbench/tb_spi_controller_v1_0.sv)
 
-### SPI Clock and Sensor Data
+## Vitis Software Application
+After verifying functionality through the behavioral simulation, the design was exported to a hardware specification file `spi_sensor_soc_bd_rc.xsa` to use in Vitis. While running the bare metal C code `helloworld.c`, a serial terminal was opened and connected through USB to the FPGA board. The baud rate used was 115200 to control the SPI Controller and display sensor readings.  
 
-The SPI clock frequency is configured using the clock divider register:
+### Physical Hardware Testing  
+Below is the hardware testing and its output:  
 
-`SCLK = 50,000,000 / (2 × (CLK_DIV + 1))`
+Test Output 1: Application initialization, help menu, and initial register values  
+![Terminal output 1](spi_vitis_rc/Images/Output1.png)  
 
-| Divider (hex) | Calculated SPI frequency |
-| --- | ---: |
-| `0x18` | 1 MHz |
-| `0x06` | Approximately 3.571 MHz |
+Test Output 2: Disabled transfer timeout, SPI enable, sensor readings, and valid clock divider  
+![Terminal output 2](spi_vitis_rc/Images/Output2.png)  
 
-The PMOD ALS returns a 16-bit SPI word containing an 8-bit light intensity value. The C application extracts the light level using:
+Test Output 3: Invalid clock divider, multiple sensor readings, SPI disable, and register values    
+![Terminal output 3](spi_vitis_rc/Images/Output3.png)  
 
-```c
-light = (rx_data >> 5) & 0xFF;
-```
+Test Output 4: Software reset and register verification  
+![Terminal output 4](spi_vitis_rc/Images/Output4.png)  
 
-The resulting light intensity ranges from 0 to 255.
-
-### Vitis C Application
-
-The application uses a UART terminal at 115200 baud to control the SPI Controller and display sensor readings.
-
-| Command | Function |
-| --- | --- |
-| `1` | Perform a single sensor reading |
-| `2` | Enable the SPI Controller |
-| `3` | Disable the SPI Controller |
-| `4` | Read all SPI registers |
-| `5` | Change the SPI clock divider |
-| `6` | Perform 16 readings and calculate the minimum, average, and maximum |
-| `r` | Perform a software reset |
-| `h` | Display the help menu |
-
-[C application source code](spi_vitis_rc/spi_app_rc/src/helloworld.c)
-
-### Physical Hardware Testing
-
-All eleven planned hardware verification tests passed. Testing demonstrated communication between the ARM processor, the custom SPI Controller, and the PMOD ALS sensor.
-
-**Output 1: Application initialization, help menu, and initial register values**
-
-![Terminal output 1](spi_vitis_rc/Images/Output1.png)
-
-**Output 2: Disabled transfer timeout, SPI enable, sensor readings, and valid clock divider**
-
-![Terminal output 2](spi_vitis_rc/Images/Output2.png)
-
-**Output 3: Invalid clock divider, multiple sensor readings, SPI disable, and register values**
-
-![Terminal output 3](spi_vitis_rc/Images/Output3.png)
-
-**Output 4: Software reset and register verification**
-
-![Terminal output 4](spi_vitis_rc/Images/Output4.png)
-
-Testing also confirmed that a disabled SPI Controller causes a transfer timeout, invalid clock dividers are rejected, and a software reset clears the received data while retaining the configured clock divider. SPI clock frequencies were calculated from the divider, not measured with an oscilloscope.
+After entering all commands through physical hardware testing, it confirmed a disabled SPI Controller causes a transfer timeout, invalid clock dividers are rejected, and a software reset clears the received data while retaining the configured clock divider.  
 
 ## Resource Utilization and Timing
+The resource utilization report shows that the implemented design uses 426 Slice LUTs, 578 Slice Registers, and 185 Slices. The LUTs are used to implement the digital logic, while the registers are used to store data and maintain the states of the SPI Controller. No Block RAM or DSP resources were required for this design.
 
-The implemented Part 2 design used the following FPGA resources:
+The system operates at a clock frequency of 50 MHz, which corresponds to a clock period of 20 ns. The timing summary report shows a Worst Negative Slack (WNS) of 13.068 ns and a Worst Hold Slack (WHS) of 0.035 ns. Since both values are positive and the Total Negative Slack (TNS) and Total Hold Slack (THS) are zero, there are no reported setup or hold timing violations. This confirms that the implemented design meets specified timing constraints at the system clock frequency of 50 MHz.  
 
-| Resource | Used |
-| --- | ---: |
-| Slice LUTs | 426 |
-| Slice Registers | 578 |
-| Slices | 185 |
-| Block RAM | 0 |
-| DSP | 0 |
-
-The 50 MHz system clock has a period of 20 ns. The routed design met the specified timing constraints.
-
-| Timing parameter | Result |
-| --- | ---: |
-| Worst Negative Slack (WNS) | +13.068 ns |
-| Total Negative Slack (TNS) | 0 ns |
-| Worst Hold Slack (WHS) | +0.035 ns |
-| Total Hold Slack (THS) | 0 ns |
-
-- [Resource Utilization Report](reports/Utilization_Report.rpt)
-- [Timing Summary Report](reports/Timing_Summary.rpt)
-- [Clock Utilization Report](reports/Clock_Utilization.rpt)
-
-## Repository Structure
-
-```text
-SPI_Sensor_SoC_Integration/
-├── spi_master_rc/                     # Part 1 Vivado project
-├── spi_sensor_soc_integration_rc/      # Part 2 Vivado project
-├── spi_vitis_rc/                       # Part 2 Vitis workspace
-├── ip_repo/                            # Packaged custom SPI IP
-├── testbench/                          # AXI-Lite testbench
-├── reports/                            # Implementation reports
-├── .gitignore
-└── README.md
-```
-
-The project was developed and tested using Vivado and Vitis 2023.1. When opening a copied workspace on another computer, the IP repository and platform paths may need to be updated. A rebuild from a fresh clone has not been verified.
-
-## Conclusion
-
-In Part 1, a standalone SPI Master was designed and verified through behavioral simulation. In Part 2, the SPI Master was integrated into a Zynq SoC as a custom AXI-Lite peripheral. A C application was developed to control the SPI Controller, read ambient light intensity, and display the results through a serial terminal. The simulation and physical hardware tests demonstrated successful communication with the sensor and verified the main functions of the complete system.
+## Summary  
+In Part One, the SPI Master was designed and verified through behavioral simulation. Then, for Part 2, the SPI Master was integrated into a Zynq SoC as a custom AXI-Lite peripheral. The C code application was developed to control the SPI Controller, read ambient light intensity, and display the results through a serial terminal. The simulation and physical hardware tests demonstrated successful communication with the external ambient light sensor and verified the main functions of the complete system.
