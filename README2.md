@@ -17,7 +17,7 @@ Part 2: Package the SPI Master as an AXI-Lite Intellectual Property (IP) and int
 Using the design from Part One, we packaged it as an Intellectual Property (IP) block and connected it to the Zynq Processing System IP. That way, the ARM processor can configure the SPI registers, start transfers, and read data from the ambient light sensor. Below is the block diagram.  
 
 ## System Architecture/ Block Diagram  
-![System Block Diagram](spi_sensor_soc_integration_rc/images/System_Block_Diagram.png)  
+![System Block Diagram](spi_sensor_soc_integration_rc/Images/System_Block_Diagram.png)  
 
 The AXI-Lite peripheral uses a 50 MHz system clock and a base address of `0x43C00000`:  
 ![Address Editor](spi_sensor_soc_integration_rc/images/Address_Editor.png)  
