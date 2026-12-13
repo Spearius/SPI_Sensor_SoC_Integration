@@ -1,0 +1,2 @@
+# SPI Sensor System on Chip (SoC) Integration
+This project designs an Serial Peripheral Interface (SPI) Master using SystemVerilog Hardware Description Language (HDL) and integrates it into a System on Chip(SoC) on the Zybo Z7-10 FPGA board. The SPI Master is a digital hardware circuit which controls communication to an external peripheral device. It does so with a clock signal, chip select signal, and transmits and receives serial data. The external peripheral device used in this project is a light sensor. This project has two parts:  
