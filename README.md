@@ -6,17 +6,17 @@ Part 1:** Design and simulate a standalone SPI Master.
 Part 2:** Package the SPI Master as an AXI-Lite Intellectual Property (IP) and integrate it with the Zynq Processing system on the FPGA board. Then, run a C program to communicate with the light sensor.
 
 ## Hardware/ Software Used  
-1.)  Zybo Z7-10 FPGA Development Board
-2.)  Digilent PmodALS Ambient Light Sensor
-3.)  Vivado 2023.1
-4.)  Vitis 2023.1
+1.)  Zybo Z7-10 FPGA Development Board  
+2.)  Digilent PmodALS Ambient Light Sensor  
+3.)  Vivado 2023.1  
+4.)  Vitis 2023.1  
 
 # Part One  
-First, we created the SPI Master design with five modules:
-1.) `spi_clk_div` Clock divider to assist with generating the SPI clock timing.
-2.) `spi_cs_ctrl` Controls the active-low chip select signal.
-3.) `spi_shift_reg` Shifts the transmitted and received serial data.
-4.) `spi_fsm` Controls the operation order during the SPI transfer process.
+First, we created the SPI Master design with five modules:  
+1.) `spi_clk_div` Clock divider to assist with generating the SPI clock timing.  
+2.) `spi_cs_ctrl` Controls the active-low chip select signal.  
+3.) `spi_shift_reg` Shifts the transmitted and received serial data.  
+4.) `spi_fsm` Controls the operation order during the SPI transfer process.  
 5.) `spi_master` Integrates the modules together to perform the complete SPI transfer.  
 
 ### Behavioral Simulations
