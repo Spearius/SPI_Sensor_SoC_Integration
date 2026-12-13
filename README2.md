@@ -2,14 +2,14 @@
 This project designs a Serial Peripheral Interface (SPI) Master using SystemVerilog Hardware Description Language (HDL) and integrates it into a System on Chip (SoC) on the Zybo Z7-10 FPGA board. The SPI Master is a digital hardware circuit which controls communication to an external peripheral device. It does so with a clock signal, chip select signal, and transmits and receives serial data. The external peripheral device used in this project is a light sensor.  
   
 This project has two parts:  
-Part 1:** Design and simulate a standalone SPI Master.  
-Part 2:** Package the SPI Master as an AXI-Lite Intellectual Property (IP) and integrate it with the Zynq Processing system on the FPGA board. Then, run a C program to communicate with the light sensor.
+Part 1: Design and simulate a standalone SPI Master.  
+Part 2: Package the SPI Master as an AXI-Lite Intellectual Property (IP) and integrate it with the Zynq Processing system on the FPGA board. Then, run a C program to communicate with the light sensor.
 
 ## Hardware/ Software Used  
 1.)  Zybo Z7-10 FPGA Development Board  
 2.)  Digilent Pmod Ambient Light Sensor (ALS)  
 3.)  Vivado 2023.1  
-      - SystemVerilog HDL
+      - SystemVerilog HDL  
 4.)  Vitis 2023.1  
       - C Programming Language  
 
