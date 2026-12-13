@@ -22,7 +22,7 @@ Using the design from Part One, we packaged it as an Intellectual Property (IP) 
 The AXI-Lite peripheral uses a 50 MHz system clock and a base address of `0x43C00000`:  
 ![Address Editor](spi_sensor_soc_integration_rc/Images/Address_Editor.png)  
 
-## Register Mapping
+### Register Mapping
 
 1.)  FPGA_REV - `0x00` FPGA design revision (`0x52000006`)  
 2.)  SW_RST - `0x04` Software reset  
@@ -32,14 +32,23 @@ The AXI-Lite peripheral uses a 50 MHz system clock and a base address of `0x43C0
 6.)  SPI_RX - `0x14` 16-bit received data  
 7.)  SPI_CLK_DIV - `0x18` SPI clock divider configuration  
 
-### AXI-Lite Behavioral Simulation
+## Behavioral Simulations  
 
-A SystemVerilog testbench was used to simulate AXI-Lite register transactions and verify SPI Controller operation before testing the physical hardware. All nine test cases passed.
+Behavioral simulations were ran to verify SPI Controller operation before testing the physical hardware. Below is the full waveform as well as the nine test cases that passed:  
+![Complete AXI-Lite testbench waveform](spi_sensor_soc_integration_rc/Images/Full_Complete_Testbench_Waveform.png)  
 
-![Complete AXI-Lite testbench waveform](spi_sensor_soc_integration_rc/Images/Full_Complete_Testbench_Waveform.png)
+### Individual Simulation Waveforms
 
-Individual simulation waveforms: [Tests 1–3](spi_sensor_soc_integration_rc/Images/Tests1to3_Waveform.png) | [Tests 3–4](spi_sensor_soc_integration_rc/Images/Tests3to4_Waveform.png) | [Tests 4–6](spi_sensor_soc_integration_rc/Images/Tests4to6_Waveform.png) | [Test 7](spi_sensor_soc_integration_rc/Images/Test7_Waveform.png) | [Test 8](spi_sensor_soc_integration_rc/Images/Test8_Waveform.png) | [Test 9](spi_sensor_soc_integration_rc/Images/Test9_Waveform.png)
-
+| Tests 1–3 | Tests 3–4 |
+| :---: | :---: |
+| ![Tests 1–3](Images/Tests1to3_Waveform.png) | ![Tests 3–4](Images/Tests3to4_Waveform.png) |
+| **Test 1:** The FPGA revision register returns the expected value of `0x52000006`. <br><br> **Test 2:** The clock divider is written with `0x06` and returns the same value when read. <br><br> **Test 3:** The `BUSY` bit is asserted after starting an SPI transfer, confirming that the transfer has begun. | **Test 3:** The SPI transfer begins, the chip select signal goes low, and the SPI clock is generated. <br><br> **Test 4:** Once the transfer is completed, the receive register returns the expected value of `0x1940`, confirming successful data reception. |
+| **Tests 4–6** | **Test 7** |
+| ![Tests 4–6](Images/Tests4to6_Waveform.png) | ![Test 7](Images/Test7_Waveform.png) |
+| **Test 4:** The received data matches the expected value of `0x1940`. <br><br> **Test 5:** The `DONE` bit is cleared after reading the status register. <br><br> **Test 6:** The `START` bit automatically clears while the SPI enable bit remains asserted. | A START request is applied while the SPI Controller is disabled. The chip select signal remains high and the status register remains zero. This confirms that an SPI transfer cannot begin while the controller is disabled. |
+| **Test 8** | **Test 9** |
+| ![Test 8](Images/Test8_Waveform.png) | ![Test 9](Images/Test9_Waveform.png) |
+| A software reset is performed after completing an SPI transfer. The status and receive registers are cleared while the clock divider, SPI enable bit, and transmit data remain unchanged. The software reset bit also automatically clears. This confirms that the reset operates without affecting the existing configuration. | Data is written to reserved and read-only register bits. The read-only register values remain unchanged, while only the valid writable bits are updated. This confirms that reserved and read-only bits are properly protected. |  
 [Testbench source code](testbench/tb_spi_controller_v1_0.sv)
 
 ### SPI Clock and Sensor Data
