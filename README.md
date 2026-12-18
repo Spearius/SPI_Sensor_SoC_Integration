@@ -9,7 +9,7 @@ Part 2: Package the SPI Master as an AXI-Lite Intellectual Property (IP) and int
 1.)  Zybo Z7-10 FPGA Development Board  
 2.)  Digilent Pmod Ambient Light Sensor (ALS)  
 3.)  Vivado 2023.1  
-      - SystemVerilog HDL
+      - SystemVerilog HDL  
 4.)  Vitis 2023.1  
       - C Programming Language  
 
